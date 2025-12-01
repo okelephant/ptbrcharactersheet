@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ficha Open Legend — Finale</title>
+<style>
+/* box-sizing and base */
+*{box-sizing:border-box}
+:root{
+  --bg:#f0f2f5;--card-bg:#fff;--text:#111;--muted:#666;--accent:#1976d2;--panel:#f6f8fb;--border:#e6eef8;--danger:#b00020;
+  --input-bg:#fff;--input-border:#e9eef6;
+}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;margin:18px;background:var(--bg);color:var(--text)}
+.card{position:relative;max-width:1100px;margin:0 auto;background:var(--card-bg);padding:14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+/* dark mode */
+body.dark{--bg:#0f1220;--card-bg:#0b0d15;--text:#e6eef8;--muted:#9aa4b2;--accent:#4da3ff;--panel:#0f1724;--border:#142034;--danger:#ff6b6b;--input-bg:#0b1220;--input-border:#142034}
+
+/* header + theme toggle */
+.header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+h1{font-size:18px;margin:0}
+.header-controls{display:flex;align-items:center;gap:8px;margin-left:auto}
+#themeToggle{border:0;background:transparent;color:var(--muted);cursor:pointer;font-weight:700;padding:6px;border-radius:6px}
+
+/* top row */
+.top-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap}
+.input-text{flex:1;min-width:220px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+input[type="text"]{width:100%;padding:8px;border:1px solid var(--input-border);border-radius:8px;font-size:14px;background:var(--input-bg);color:var(--text)}
+textarea{width:100%;padding:8px;border:1px solid var(--input-border);border-radius:8px;font-size:14px;resize:vertical;min-height:64px;background:var(--input-bg);color:var(--text)}
+.compact-stat{display:flex;flex-direction:column;align-items:center;min-width:120px}
+.stat-label{font-size:13px;color:var(--muted);margin-bottom:6px}
+.stat-display{background:var(--panel);padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700;font-size:16px;min-width:56px;text-align:center;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.btn{border:0;background:var(--accent);color:#fff;border-radius:6px;padding:6px 8px;cursor:pointer;font-weight:700}
+.btn.small{padding:4px 6px;font-size:13px;border-radius:6px}
+.attr-area{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}
+.left-column{border:1px solid var(--border);padding:10px;border-radius:8px;background:var(--card-bg)}
+.right-column{border:1px solid var(--border);padding:10px;border-radius:8px;background:var(--card-bg);display:flex;flex-direction:column;gap:10px}
+.section-title{font-weight:800;margin:0}
+.info-row{display:flex;gap:12px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.info-row .kv{font-size:13px;color:var(--muted)}
+.subgroup{margin-bottom:8px}
+.subtitle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.subtitle{font-weight:700;margin:0;color:var(--text)}
+.attr-grid{display:grid;grid-template-columns:1fr auto;row-gap:8px;align-items:center}
+.attr-name{font-size:14px;color:var(--text);padding-right:8px}
+.attr-control{display:flex;align-items:center;gap:8px}
+.num-display{min-width:48px;text-align:center;padding:6px 8px;border-radius:6px;background:var(--input-bg);border:1px solid var(--border);font-weight:700;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.ctrl-vertical{display:flex;flex-direction:column;height:44px}
+.ctrl-vertical button{flex:1;padding:0;border-radius:6px;margin:0;display:flex;align-items:center;justify-content:center}
+.kv{font-size:12px;color:var(--muted)}
+.warn{color:var(--danger);font-weight:700}
+.stat-box{border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--panel);color:var(--text)}
+.small-row{display:flex;gap:8px;align-items:center}
+.value-small{min-width:60px;text-align:center;padding:6px;border-radius:6px;background:var(--input-bg);border:1px solid var(--border);font-weight:700;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.mod-buttons{display:flex;flex-direction:column;height:44px}
+.mod-buttons button{flex:1;padding:0;border-radius:6px;margin:0;display:flex;align-items:center;justify-content:center}
+.qualities, .prowlist, .equiplist, .actions-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.quality, .proeza, .equip, .action{position:relative;border:1px solid var(--border);border-radius:8px;padding:8px;background:var(--card-bg);color:var(--text)}
+/* Updated quality styles - remove button in same row */
+.quality .remove{position:static;border:0;background:transparent;color:var(--danger);font-weight:700;cursor:pointer;padding:4px 6px;border-radius:6px;height:44px;display:flex;align-items:center;justify-content:center}
+.quality .remove[disabled]{opacity:.35;cursor:default}
+/* proeza row alignment */
+.proeza-row, .equip-row, .action-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.proeza .remove, .equip .remove, .action .remove{border:0;background:transparent;color:var(--danger);font-weight:700;cursor:pointer;padding:4px 6px;border-radius:6px;height:44px;display:flex;align-items:center;justify-content:center}
+.proeza .remove[disabled], .equip .remove[disabled], .action .remove[disabled]{opacity:.35;cursor:default}
+.proeza .p-name, .equip .e-name, .action .a-name{width:100%;padding:8px;border:1px solid var(--input-border);border-radius:6px;height:44px;background:var(--input-bg);color:var(--text)}
+.proeza .p-desc, .action .a-desc{width:100%;padding:6px;border:1px solid var(--input-border);border-radius:6px;min-height:48px;resize:vertical;background:var(--input-bg);color:var(--text)}
+.proeza-cost, .equip-level{min-width:48px;text-align:center;padding:6px;border-radius:6px;background:var(--input-bg);border:1px solid var(--border);font-weight:700;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.proeza-cost-buttons, .equip-level-buttons{display:flex;flex-direction:column;height:44px}
+.proeza-cost-buttons button, .equip-level-buttons button{flex:1;padding:0;border-radius:6px;margin:0;display:flex;align-items:center;justify-content:center}
+
+/* qualities input spacing - updated without padding for remove button */
+.quality .q-name{display:block;width:100%;padding:8px;border:1px solid var(--input-border);border-radius:6px;margin-bottom:6px;height:44px;background:var(--input-bg);color:var(--text)}
+.quality .q-desc{width:100%;padding:6px;border:1px solid var(--input-border);border-radius:6px;min-height:48px;resize:vertical;background:var(--input-bg);color:var(--text)}
+.quality .quality-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+
+/* equipment styles */
+.equip .e-cats, .equip .e-effects{width:100%;padding:6px;border:1px solid var(--input-border);border-radius:6px;min-height:48px;resize:vertical;background:var(--input-bg);color:var(--text)}
+.equip-level-label, .proeza-cost-label{font-size:12px;color:var(--muted);margin-bottom:2px;text-align:center}
+/* Updated action styles */
+.action-row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.action-controls-row{display:flex;gap:12px;align-items:flex-end;margin-bottom:8px;flex-wrap:wrap}
+.action .a-control-group{display:flex;flex-direction:column;flex:1;min-width:150px}
+.action .a-control-group label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.action .a-attr, .action .a-type, .action .a-cost, .action .a-duration, .action .a-op{width:100%;padding:8px;border:1px solid var(--input-border);border-radius:6px;height:44px;background:var(--input-bg);color:var(--text);font-size:14px}
+.action .a-test-display{background:var(--panel);padding:8px 12px;border-radius:6px;border:1px solid var(--border);font-weight:700;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text);min-width:200px}
+.action .a-advantage-group{display:flex;flex-direction:column;min-width:120px}
+.action .a-advantage-group label{font-size:12px;color:var(--muted);margin-bottom:4px}
+.action .a-desc{margin-top:8px;width:100%;padding:8px;border:1px solid var(--input-border);border-radius:6px;min-height:80px;resize:vertical;background:var(--input-bg);color:var(--text)}
+.level-control-group, .advantage-control-group{display:flex;flex-direction:column;min-width:120px}
+.level-control-group .level-controls, .advantage-control-group .advantage-controls{display:flex;align-items:center;gap:6px}
+.level-control-group .a-level, .advantage-control-group .a-adv{width:60px;padding:8px;border:1px solid var(--input-border);border-radius:6px;height:44px;background:var(--input-bg);color:var(--text);font-size:14px;text-align:center}
+.action-row .a-control-group{flex:1}
+.action-row .a-control-group:last-child{flex:0;min-width:auto}
+
+/* Improved label positioning for all control groups */
+.control-group-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+.control-group-content{display:flex;align-items:center;gap:6px;height:44px}
+
+/* Equipment and proeza label positioning */
+.equip-label-group, .proeza-label-group{display:flex;flex-direction:column;align-items:flex-start;margin-right:8px}
+.equip-label-group label, .proeza-label-group label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.equip-control-group, .proeza-control-group{display:flex;align-items:center;gap:6px}
+
+@media(max-width:980px){.attr-area{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="card" id="sheet">
+  <div class="header">
+    <h1>Ficha de Personagem - Open Legend RPG</h1>
+    <div class="header-controls">
+      <button id="uploadBtn" class="btn small">Fazer upload de personagem</button>
+      <button id="downloadBtn" class="btn small">Baixar personagem</button>
+      <button id="themeToggle" title="Alternar modo">🌓</button>
+    </div>
+  </div>
+
+  <div class="top-row">
+    <div class="input-text"><label for="name">Nome</label><input id="name" type="text" placeholder="Nome do personagem"></div>
+    <div class="compact-stat"><label class="stat-label">Nível</label><div id="level" class="stat-display" aria-live="polite">1</div></div>
+    <div class="compact-stat"><label class="stat-label">XP</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="ctrl-vertical" id="xpButtons" aria-hidden="false" style="height:44px">
+          <button id="xpInc" class="btn small" aria-label="Aumentar XP">▲</button>
+          <button id="xpDec" class="btn small" aria-label="Diminuir XP">▼</button>
+        </div>
+        <div id="xpDisplay" class="stat-display" data-value="0" aria-live="polite">0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-row">
+    <div class="input-text" style="min-width:0">
+      <label for="desc">Descrição</label>
+      <textarea id="desc" placeholder="Descreva seu personagem física e socialmente"></textarea>
+    </div>
+  </div>
+
+  <div class="attr-area">
+    <div class="left-column">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title">Atributos</div>
+      </div>
+
+      <div class="info-row">
+        <div class="kv">Custo total: <strong id="totalCost">0</strong></div>
+        <div class="kv">Limite: <strong id="costLimit">40</strong></div>
+        <div id="over" class="warn" style="display:none">Acima do limite</div>
+        <div id="xp-note" class="kv" style="margin-left:auto">XP atual: <strong id="xp-note-val">0</strong></div>
+      </div>
+
+      <div class="subgroup">
+        <div class="subtitle-row"><div class="subtitle">Físicos</div></div>
+        <div class="attr-grid" id="fisicos"></div>
+      </div>
+      <div class="subgroup">
+        <div class="subtitle-row"><div class="subtitle">Mentais</div></div>
+        <div class="attr-grid" id="mentais"></div>
+      </div>
+      <div class="subgroup">
+        <div class="subtitle-row"><div class="subtitle">Sociais</div></div>
+        <div class="attr-grid" id="sociais"></div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="subtitle-row"><div class="subtitle">Extraordinários</div></div>
+        <div class="attr-grid" id="extra"></div>
+      </div>
+
+      <!-- Equipamentos below extraordinary -->
+      <div style="margin-top:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title" style="margin:0">Equipamentos</div>
+          <button id="addEquip" class="btn small">Novo equipamento</button>
+        </div>
+        <div class="equiplist" id="equipList" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="right-column">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title">HP</div>
+      </div>
+
+      <div class="stat-box">
+        <div style="display:flex;gap:10px;align-items:center;justify-content:flex-start">
+          <div class="mod-buttons" style="height:84px">
+            <button id="hpInc" class="btn small" style="height:42px;padding:0">▲</button>
+            <button id="hpDec" class="btn small" style="height:42px;padding:0">▼</button>
+          </div>
+          <div style="position:relative;flex:1;display:flex;align-items:center;justify-content:center;height:84px">
+            <div id="hpCur" class="value-small" data-value="0" style="font-size:28px;line-height:28px">0</div>
+            <div id="hpMax" data-value="0" style="position:absolute;right:8px;bottom:6px;font-size:12px;color:var(--muted)">HP máximo: 0</div>
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center;justify-content:flex-start">
+          <div class="kv">HP Máx = 10 + 2 × (Fortitude + Presença + Vontade)</div>
+          <button id="healAll" class="btn small" style="margin-left:auto">Curar tudo</button>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div class="section-title">Defesas</div>
+        <div class="stat-box" style="margin-top:6px">
+          <div style="display:flex;justify-content:space-between;gap:8px">
+            <div style="flex:1"><div class="kv">Guarda</div><div id="def-guarda" class="value-small">0</div><div class="kv">= 10 + Agilidade + Força + Mod</div></div>
+            <div style="flex:1"><div class="kv">Resistência</div><div id="def-resistencia" class="value-small">0</div><div class="kv">= 10 + Fortitude + Vontade + Mod</div></div>
+            <div style="flex:1"><div class="kv">Determinação</div><div id="def-determinacao" class="value-small">0</div><div class="kv">= 10 + Presença + Vontade + Mod</div></div>
+          </div>
+
+          <div style="margin-top:8px;display:flex;gap:10px;align-items:center">
+            <div style="flex:1">
+              <div class="kv">Mod. Guarda</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div id="mod-guarda" class="value-small" data-value="0">0</div>
+                <div class="mod-buttons" style="height:44px">
+                  <button class="btn small mod-up" data-target="mod-guarda">▲</button>
+                  <button class="btn small mod-down" data-target="mod-guarda">▼</button>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1">
+              <div class="kv">Mod. Resist.</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div id="mod-resistencia" class="value-small" data-value="0">0</div>
+                <div class="mod-buttons" style="height:44px">
+                  <button class="btn small mod-up" data-target="mod-resistencia">▲</button>
+                  <button class="btn small mod-down" data-target="mod-resistencia">▼</button>
+                </div>
+              </div>
+            </div>
+            <div style="flex:1">
+              <div class="kv">Mod. Det.</div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <div id="mod-determinacao" class="value-small" data-value="0">0</div>
+                <div class="mod-buttons" style="height:44px">
+                  <button class="btn small mod-up" data-target="mod-determinacao">▲</button>
+                  <button class="btn small mod-down" data-target="mod-determinacao">▼</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between">
+        <div class="section-title" style="margin:0">Riqueza</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div id="riquezaInline" class="value-small" data-value="0" style="min-width:44px">0</div>
+          <div class="mod-buttons" style="height:44px">
+            <button id="riquezaInc" class="btn small">▲</button>
+            <button id="riquezaDec" class="btn small">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title" style="margin:0">Proezas</div>
+          <button id="addProeza" class="btn small">Nova proeza</button>
+        </div>
+        <div class="info-row" style="margin:4px 0">
+          <div class="kv">Custo total: <strong id="proezaTotalCost">0</strong></div>
+          <div class="kv">Limite: <strong id="proezaLimit">6</strong></div>
+          <div id="proezaOver" class="warn" style="display:none;margin-left:auto">Acima do limite</div>
+        </div>
+        <div class="prowlist" id="proezaList"></div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div class="section-title" style="margin:0">Qualidades / Falhas</div>
+          <button id="addQuality" class="btn small">Nova qualidade/falha</button>
+        </div>
+        <div class="qualities" id="qualitiesList" aria-live="polite" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ações: ocupa as duas colunas (full width) -->
+  <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div class="section-title">Ações</div>
+      <button id="addAction" class="btn small">Nova Ação</button>
+    </div>
+    <div class="actions-list" id="actionsList" style="margin-top:8px"></div>
+  </div>
+
+</div>
+
+<script>
+/* compact logic for attributes, proezas, equipments, qualities, actions, dark mode */
+
+/* cost table */
+const costTable={1:{cost:1,dice:'1d4'},2:{cost:3,dice:'1d6'},3:{cost:6,dice:'1d8'},4:{cost:10,dice:'1d10'},5:{cost:15,dice:'2d6'},6:{cost:21,dice:'2d8'},7:{cost:28,dice:'2d10'},8:{cost:36,dice:'3d8'},9:{cost:45,dice:'3d10'}};
+function costFor(level){return level>0 && costTable[level]?costTable[level].cost:0}
+function diceFor(level){return level>0 && costTable[level]?costTable[level].dice:''}
+
+/* attributes */
+const phys=['Agilidade','Fortitude','Força'], ment=['Aprendizado','Lógica','Percepção','Vontade'], soc=['Enganação','Presença','Persuasão'], extra=['Alteração','Criação','Energia','Entropia','Influência','Movimento','Preciência','Proteção'];
+function slug(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')}
+
+/* attribute row builder */
+function makeRow(container,idLabel,name){
+  const n=document.createElement('div');n.className='attr-name';n.textContent=name;
+  const ctrl=document.createElement('div');ctrl.className='attr-control';
+  const display=document.createElement('div');display.className='num-display attr-num';display.id=idLabel;display.setAttribute('data-value','0');display.textContent='0';
+  const dice=document.createElement('div');dice.className='kv';dice.id=idLabel+'-dice';dice.style.minWidth='58px';dice.textContent='-';
+  const buttons=document.createElement('div');buttons.className='ctrl-vertical';
+  const up=document.createElement('button');up.className='btn small';up.type='button';up.textContent='▲';
+  const down=document.createElement('button');down.className='btn small';down.type='button';down.textContent='▼';
+  up.addEventListener('click',()=>tryChange(display,1)); down.addEventListener('click',()=>tryChange(display,-1));
+  buttons.appendChild(up);buttons.appendChild(down);
+  ctrl.appendChild(display);ctrl.appendChild(dice);ctrl.appendChild(buttons);
+  container.appendChild(n);container.appendChild(ctrl);
+}
+
+/* compute cost */
+function computeTotalCost(){
+  let total=0; document.querySelectorAll('.attr-num').forEach(el=>{ const v=parseInt(el.getAttribute('data-value')||'0',10)||0; total+=costFor(v); });
+  document.getElementById('totalCost').textContent=String(total); return total;
+}
+function updateDiceAndBtns(){ document.querySelectorAll('.attr-num').forEach(el=>{ const v=parseInt(el.getAttribute('data-value')||'0',10)||0; document.getElementById(el.id+'-dice').textContent = v>0?diceFor(v):'-'; const up=el.parentElement.querySelector('.ctrl-vertical button:first-child'); const down=el.parentElement.querySelector('.ctrl-vertical button:last-child'); if(up) up.disabled=(v>=9); if(down) down.disabled=(v<=0); }); }
+
+function getXP(){return parseInt(document.getElementById('xpDisplay').getAttribute('data-value')||'0',10)||0}
+function getLimit(){return 40 + 3*getXP()}
+
+/* change attribute with guards */
+function tryChange(display,delta){
+  const cur=parseInt(display.getAttribute('data-value')||'0',10)||0; const target=Math.max(0,Math.min(9,cur+delta)); if(target===cur) return;
+  if(getXP()===0 && target>5){ flashLimit('XP é 0 — atributos não podem ultrapassar 5'); return; }
+  const current=computeTotalCost(); const projected=current - costFor(cur) + costFor(target); const limit=getLimit();
+  if(projected <= limit){ display.setAttribute('data-value',String(target)); display.textContent=String(target); computeTotalCost(); updateDiceAndBtns(); enableDisableAll(); recomputeDerived(); refreshActionAttributeOptions(); } else flashLimit('Limite de cost excedido');
+}
+function flashLimit(msg){ const el=document.getElementById('over'); el.textContent=msg||'Acima do limite'; el.style.display='block'; setTimeout(()=>{ el.style.display='none'; el.textContent='Acima do limite'; },1200);}
+
+/* build attributes */
+function buildAttrs(){
+  const f=document.getElementById('fisicos'), m=document.getElementById('mentais'), s=document.getElementById('sociais'), e=document.getElementById('extra');
+  phys.forEach(n=>makeRow(f,'attr-'+slug(n),n)); ment.forEach(n=>makeRow(m,'attr-'+slug(n),n)); soc.forEach(n=>makeRow(s,'attr-'+slug(n),n)); extra.forEach(n=>makeRow(e,'attr-'+slug(n),n));
+  computeTotalCost(); updateDiceAndBtns(); enableDisableAll();
+}
+
+/* enable/disable up buttons */
+function enableDisableAll(){
+  const limit=getLimit(); document.getElementById('costLimit').textContent=String(limit); document.getElementById('xp-note-val').textContent=String(getXP());
+  const current=computeTotalCost();
+  document.querySelectorAll('.attr-num').forEach(el=>{
+    const v=parseInt(el.getAttribute('data-value')||'0',10)||0;
+    const up=el.parentElement.querySelector('.ctrl-vertical button:first-child');
+    const down=el.parentElement.querySelector('.ctrl-vertical button:last-child');
+    if(up){ const wouldExceed=(current - costFor(v) + costFor(v+1) > limit); const xpZeroLock=(getXP()===0 && (v+1)>5); up.disabled = (v>=9) || wouldExceed || xpZeroLock; }
+    if(down) down.disabled=(v<=0);
+  });
+  document.getElementById('over').style.display = (computeTotalCost()>limit)?'block':'none';
+}
+
+/* derived stats */
+function readAttr(name){ const el=document.getElementById('attr-'+slug(name)); if(!el) return 0; return parseInt(el.getAttribute('data-value')||'0',10)||0; }
+function recomputeDerived(){
+  const fort=readAttr('Fortitude'), pres=readAttr('Presença'), vont=readAttr('Vontade');
+  const hpMax=10 + 2*(fort + pres + vont);
+  const hpMaxEl=document.getElementById('hpMax'); hpMaxEl.setAttribute('data-value',String(hpMax)); hpMaxEl.textContent = 'HP máximo: ' + String(hpMax);
+  const hpCurEl=document.getElementById('hpCur'); let cur=parseInt(hpCurEl.getAttribute('data-value')||'0',10)||0;
+  if(cur>hpMax){ cur=hpMax; hpCurEl.setAttribute('data-value',String(cur)); hpCurEl.textContent=String(cur); }
+  const agi=readAttr('Agilidade'), forca=readAttr('Força');
+  const modGuarda=parseInt(document.getElementById('mod-guarda').getAttribute('data-value')||'0',10)||0;
+  const modRes=parseInt(document.getElementById('mod-resistencia').getAttribute('data-value')||'0',10)||0;
+  const modDet=parseInt(document.getElementById('mod-determinacao').getAttribute('data-value')||'0',10)||0;
+  document.getElementById('def-guarda').textContent=String(10+agi+forca+modGuarda);
+  document.getElementById('def-resistencia').textContent=String(10+fort+vont+modRes);
+  document.getElementById('def-determinacao').textContent=String(10+pres+vont+modDet);
+}
+
+/* XP controls */
+const xpInc=document.getElementById('xpInc'), xpDec=document.getElementById('xpDec'), xpDisplay=document.getElementById('xpDisplay'), levelDisplay=document.getElementById('level');
+xpInc.addEventListener('click',()=>modifyXP(1)); xpDec.addEventListener('click',()=>modifyXP(-1));
+function modifyXP(delta){ let v=parseInt(xpDisplay.getAttribute('data-value')||'0',10)||0; v=Math.max(0,v+delta); xpDisplay.setAttribute('data-value',String(v)); xpDisplay.textContent=String(v); updateLevel(); enableDisableAll(); recomputeDerived(); validateProezaCosts(); updateRiquezaInline(); refreshActionAttributeOptions(); }
+function updateLevel(){ const xp=parseInt(xpDisplay.getAttribute('data-value')||'0',10)||0; levelDisplay.textContent=String(Math.floor(xp/3)+1)}
+
+/* HP controls (use data-value from hpMax) */
+document.getElementById('hpInc').addEventListener('click',()=>{ const el=document.getElementById('hpCur'); let v=parseInt(el.getAttribute('data-value')||'0',10)||0; const max=parseInt(document.getElementById('hpMax').getAttribute('data-value')||'0',10)||0; v=Math.min(max,v+1); el.setAttribute('data-value',String(v)); el.textContent=String(v); });
+document.getElementById('hpDec').addEventListener('click',()=>{ const el=document.getElementById('hpCur'); let v=parseInt(el.getAttribute('data-value')||'0',10)||0; v=Math.max(0,v-1); el.setAttribute('data-value',String(v)); el.textContent=String(v); });
+document.getElementById('healAll').addEventListener('click',()=>{ const max=parseInt(document.getElementById('hpMax').getAttribute('data-value')||'0',10)||0; const el=document.getElementById('hpCur'); el.setAttribute('data-value',String(max)); el.textContent=String(max); });
+
+/* modifiers */
+function changeMod(id,delta){ const el=document.getElementById(id); let v=parseInt(el.getAttribute('data-value')||'0',10)||0; v=Math.max(-10,Math.min(10,v+delta)); el.setAttribute('data-value',String(v)); el.textContent=String(v); recomputeDerived(); }
+document.querySelectorAll('.mod-up').forEach(btn=>btn.addEventListener('click',e=>changeMod(e.currentTarget.dataset.target,1)));
+document.querySelectorAll('.mod-down').forEach(btn=>btn.addEventListener('click',e=>changeMod(e.currentTarget.dataset.target,-1)));
+
+/* riqueza inline */
+const riquezaInline=document.getElementById('riquezaInline');
+document.getElementById('riquezaInc').addEventListener('click',()=>{ let v=parseInt(riquezaInline.getAttribute('data-value')||'0',10)||0; v=Math.min(9,v+1); riquezaInline.setAttribute('data-value',String(v)); riquezaInline.textContent=String(v); });
+document.getElementById('riquezaDec').addEventListener('click',()=>{ let v=parseInt(riquezaInline.getAttribute('data-value')||'0',10)||0; v=Math.max(0,v-1); riquezaInline.setAttribute('data-value',String(v)); riquezaInline.textContent=String(v); });
+function updateRiquezaInline(){ riquezaInline.textContent=riquezaInline.getAttribute('data-value')||'0' }
+
+/* Proezas */
+const proezaList=document.getElementById('proezaList'), addProezaBtn=document.getElementById('addProeza');
+let proezaCount=0;
+function sumProezasCost(){ let s=0; proezaList.querySelectorAll('.proeza').forEach(p=>{ const cEl=p.querySelector('.proeza-cost'); s+= parseInt(cEl.getAttribute('data-value')||'0',10)||0; }); return s; }
+function proezaLimit(){ return 6 + getXP(); }
+function updateProezaInfo(){ 
+  const total = sumProezasCost();
+  const limit = proezaLimit();
+  document.getElementById('proezaTotalCost').textContent = String(total);
+  document.getElementById('proezaLimit').textContent = String(limit);
+  document.getElementById('proezaOver').style.display = (total > limit) ? 'block' : 'none';
+}
+function makeProeza(name='',desc='',cost=0,removable=true){
+  proezaCount++; const id='proeza-'+proezaCount; const box=document.createElement('div'); box.className='proeza'; box.id=id;
+  const row=document.createElement('div'); row.className='proeza-row';
+  const nameInput=document.createElement('input'); nameInput.className='p-name'; nameInput.placeholder='Nome da proeza'; nameInput.value=name;
+  
+  // Container for cost with label - corrected to have buttons on the right
+  const costContainer = document.createElement('div');
+  costContainer.style.display = 'flex';
+  costContainer.style.flexDirection = 'column';
+  costContainer.style.alignItems = 'flex-start';
+  costContainer.style.gap = '2px';
+  
+  const costLabel=document.createElement('div'); costLabel.className='proeza-cost-label'; costLabel.textContent='Custo';
+  
+  const costControlGroup = document.createElement('div');
+  costControlGroup.className = 'proeza-control-group';
+  costControlGroup.style.display = 'flex';
+  costControlGroup.style.alignItems = 'center';
+  costControlGroup.style.gap = '6px';
+  
+  const costBox=document.createElement('div'); costBox.className='proeza-cost'; costBox.setAttribute('data-value',String(cost)); costBox.textContent=String(cost);
+  const costBtns=document.createElement('div'); costBtns.className='proeza-cost-buttons';
+  const up=document.createElement('button'); up.className='btn small'; up.type='button'; up.textContent='▲';
+  const down=document.createElement('button'); down.className='btn small'; down.type='button'; down.textContent='▼';
+  up.addEventListener('click',()=>{ tryChangeProezaCost(costBox,1); updateProezaInfo(); });
+  down.addEventListener('click',()=>{ tryChangeProezaCost(costBox,-1); updateProezaInfo(); });
+  costBtns.appendChild(up); costBtns.appendChild(down);
+  
+  costControlGroup.appendChild(costBox);
+  costControlGroup.appendChild(costBtns);
+  
+  costContainer.appendChild(costLabel);
+  costContainer.appendChild(costControlGroup);
+  
+  const del=document.createElement('button'); del.className='remove'; del.type='button'; del.title='Remover'; del.textContent='✕'; if(!removable) del.disabled=true;
+  del.addEventListener('click',()=>{ if(del.disabled) return; box.remove(); enforceProezaFirstNonRemovable(); validateProezaCosts(); updateProezaInfo(); });
+  row.appendChild(nameInput); row.appendChild(costContainer); row.appendChild(del);
+  box.appendChild(row);
+  const descInput=document.createElement('textarea'); descInput.className='p-desc'; descInput.placeholder='Descrição'; descInput.value=desc; box.appendChild(descInput);
+  proezaList.appendChild(box);
+  enforceProezaFirstNonRemovable(); validateProezaCosts(); updateProezaInfo();
+  return box;
+}
+function enforceProezaFirstNonRemovable(){ proezaList.querySelectorAll('.proeza').forEach((it,idx)=>{ const btn=it.querySelector('.remove'); if(btn) btn.disabled = (idx===0); }); }
+function tryChangeProezaCost(costEl,delta){
+  let cur=parseInt(costEl.getAttribute('data-value')||'0',10)||0; const target=Math.max(0,Math.min(9,cur+delta)); if(target===cur) return;
+  const current=sumProezasCost(); const projected=current - cur + target; const limit=proezaLimit();
+  if(projected<=limit){ costEl.setAttribute('data-value',String(target)); costEl.textContent=String(target); validateProezaCosts(); updateProezaInfo(); } else flashLimit('Limite de custos de proezas excedido');
+}
+addProezaBtn.addEventListener('click',()=>makeProeza('','',0,true));
+function validateProezaCosts(){ 
+  const limit=proezaLimit(); 
+  proezaList.querySelectorAll('.proeza').forEach(p=>{ 
+    const costEl=p.querySelector('.proeza-cost'); 
+    const up=p.querySelector('.proeza-cost-buttons button:first-child'); 
+    const down=p.querySelector('.proeza-cost-buttons button:last-child'); 
+    const cur=parseInt(costEl.getAttribute('data-value')||'0',10)||0; 
+    const projectedIfUp = sumProezasCost() - cur + Math.min(9,cur+1); 
+    up.disabled = (cur>=9) || (projectedIfUp > limit); 
+    down.disabled = (cur<=0); 
+  }); 
+}
+
+/* Qualities */
+const qualitiesList=document.getElementById('qualitiesList'), addQualityBtn=document.getElementById('addQuality');
+let qualityCount=0;
+function makeQuality(name='',desc='',removable=true){
+  qualityCount++; const id='quality-'+qualityCount; const box=document.createElement('div'); box.className='quality'; box.id=id;
+  
+  const firstRow = document.createElement('div');
+  firstRow.className = 'quality-row';
+  
+  const inputName=document.createElement('input'); inputName.className='q-name'; inputName.placeholder='Nome da qualidade/falha'; inputName.value=name;
+  inputName.style.flex = '1';
+  
+  const del=document.createElement('button'); del.className='remove'; del.type='button'; del.title='Remover'; del.textContent='✕'; if(!removable) del.disabled=true;
+  del.addEventListener('click',()=>{ if(del.disabled) return; box.remove(); enforceQualityFirstNonRemovable(); });
+  
+  firstRow.appendChild(inputName);
+  firstRow.appendChild(del);
+  
+  const inputDesc=document.createElement('textarea'); inputDesc.className='q-desc'; inputDesc.placeholder='Descrição'; inputDesc.value=desc;
+  
+  box.appendChild(firstRow);
+  box.appendChild(inputDesc);
+  
+  qualitiesList.appendChild(box); 
+  enforceQualityFirstNonRemovable(); 
+  return box;
+}
+function enforceQualityFirstNonRemovable(){ qualitiesList.querySelectorAll('.quality').forEach((it,idx)=>{ const btn=it.querySelector('.remove'); if(btn) btn.disabled = (idx===0); }); }
+addQualityBtn.addEventListener('click',()=>makeQuality('','',true));
+
+/* Equipamentos (name, level 0..9, categories, effects/perdições) */
+const equipList=document.getElementById('equipList'), addEquipBtn=document.getElementById('addEquip');
+let equipCount=0;
+function makeEquip(name='',level=0,cats='',effects='',removable=true){
+  equipCount++; const id='equip-'+equipCount; const box=document.createElement('div'); box.className='equip'; box.id=id;
+  const row=document.createElement('div'); row.className='equip-row';
+  const nameInput=document.createElement('input'); nameInput.className='e-name'; nameInput.placeholder='Nome do equipamento'; nameInput.value=name;
+  
+  // Container for level with label
+  const levelContainer = document.createElement('div');
+  levelContainer.style.display = 'flex';
+  levelContainer.style.flexDirection = 'column';
+  levelContainer.style.alignItems = 'flex-start';
+  levelContainer.style.gap = '2px';
+  
+  const levelLabel=document.createElement('div'); levelLabel.className='equip-level-label'; levelLabel.textContent='Nível de riqueza';
+  
+  const levelControlGroup = document.createElement('div');
+  levelControlGroup.className = 'equip-control-group';
+  levelControlGroup.style.display = 'flex';
+  levelControlGroup.style.alignItems = 'center';
+  levelControlGroup.style.gap = '6px';
+  
+  const levelBox=document.createElement('div'); levelBox.className='equip-level'; levelBox.setAttribute('data-value',String(level)); levelBox.textContent=(level===0?'0':String(level));
+  const levelBtns=document.createElement('div'); levelBtns.className='equip-level-buttons';
+  const up=document.createElement('button'); up.className='btn small'; up.type='button'; up.textContent='▲';
+  const down=document.createElement('button'); down.className='btn small'; down.type='button'; down.textContent='▼';
+  up.addEventListener('click',()=>{ changeEquipLevel(levelBox,1); });
+  down.addEventListener('click',()=>{ changeEquipLevel(levelBox,-1); });
+  levelBtns.appendChild(up); levelBtns.appendChild(down);
+  
+  levelControlGroup.appendChild(levelBox);
+  levelControlGroup.appendChild(levelBtns);
+  
+  levelContainer.appendChild(levelLabel);
+  levelContainer.appendChild(levelControlGroup);
+  
+  const del=document.createElement('button'); del.className='remove'; del.type='button'; del.title='Remover'; del.textContent='✕'; if(!removable) del.disabled=true;
+  del.addEventListener('click',()=>{ if(del.disabled) return; box.remove(); enforceEquipFirstNonRemovable(); });
+  row.appendChild(nameInput); row.appendChild(levelContainer); row.appendChild(del);
+  box.appendChild(row);
+  const catsArea=document.createElement('textarea'); catsArea.className='e-cats'; catsArea.placeholder='Categorias, propriedades, tipos, atributos e descrições do equipamento'; catsArea.value=cats;
+  const effectsArea=document.createElement('textarea'); effectsArea.className='e-effects'; effectsArea.placeholder='Perdições'; effectsArea.value=effects;
+  box.appendChild(catsArea); box.appendChild(effectsArea);
+  equipList.appendChild(box);
+  enforceEquipFirstNonRemovable();
+  return box;
+}
+function changeEquipLevel(el,delta){ let v=parseInt(el.getAttribute('data-value')||'0',10)||0; v=Math.max(0,Math.min(9,v+delta)); el.setAttribute('data-value',String(v)); el.textContent=(v===0?'0':String(v)); }
+function enforceEquipFirstNonRemovable(){ equipList.querySelectorAll('.equip').forEach((it,idx)=>{ const btn=it.querySelector('.remove'); if(btn) btn.disabled = (idx===0); }); }
+addEquipBtn.addEventListener('click',()=>makeEquip('',0,'','',true));
+
+/* Actions implementation */
+const actionsList=document.getElementById('actionsList'), addActionBtn=document.getElementById('addAction');
+let actionCount=0;
+const actionDurations=['Instantâneo','Sustentar mantém','Resistir termina'];
+const actionCostsTranslated = {
+  'Major Action': 'Ação maior',
+  'Minor Action': 'Ação menor', 
+  'Move action': 'Ação de movimento',
+  'Focus Action': 'Ação focada',
+  'Interrupt Action': 'Interrupção',
+  'Free Action': 'Ação livre'
+};
+const actionCostsOriginal = Object.keys(actionCostsTranslated);
+const opositorOptions=['Guarda','Resistência','Determinação'];
+
+function getAvailableAttributes(){
+  // all normal + extraordinary but exclude extraordinary with level 0
+  const all = [...phys,...ment,...soc];
+  extra.forEach(e=>{
+    const val = readAttr(e);
+    if(val>0) all.push(e);
+  });
+  return all;
+}
+
+function makeAction(opts={}){
+  actionCount++; const id='action-'+actionCount;
+  const box=document.createElement('div'); box.className='action'; box.id=id;
+  
+  // First row: Name, Action Cost, Action Type, Duration, Remove button
+  const row1=document.createElement('div'); row1.className='action-row';
+  const nameInput=document.createElement('input'); nameInput.className='a-name'; nameInput.placeholder='Nome da ação'; nameInput.value=opts.name||'';
+  nameInput.style.flex = '2';
+  
+  // Action cost select (Custo de Ação)
+  const costGroup=document.createElement('div'); costGroup.className='a-control-group';
+  const costLabel=document.createElement('label'); costLabel.textContent='Custo de Ação';
+  const costSel=document.createElement('select'); costSel.className='a-cost'; 
+  actionCostsOriginal.forEach(c=>{ 
+    const o=document.createElement('option'); 
+    o.value=c; 
+    o.textContent=actionCostsTranslated[c]; 
+    costSel.appendChild(o); 
+  });
+  if(opts.cost) costSel.value=opts.cost;
+  costGroup.appendChild(costLabel); costGroup.appendChild(costSel);
+  
+  // Action type select (Tipo de Ação)
+  const typeGroup=document.createElement('div'); typeGroup.className='a-control-group';
+  const typeLabel=document.createElement('label'); typeLabel.textContent='Tipo de Ação';
+  const typeSel=document.createElement('select'); typeSel.className='a-type'; 
+  ['Desafio','Disputa'].forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; typeSel.appendChild(o); });
+  if(opts.type) typeSel.value=opts.type;
+  typeGroup.appendChild(typeLabel); typeGroup.appendChild(typeSel);
+  
+  // Duration select
+  const durGroup=document.createElement('div'); durGroup.className='a-control-group';
+  const durLabel=document.createElement('label'); durLabel.textContent='Duração';
+  const durSel=document.createElement('select'); durSel.className='a-duration'; 
+  actionDurations.forEach(d=>{ const o=document.createElement('option'); o.value=d; o.textContent=d; durSel.appendChild(o); });
+  if(opts.duration) durSel.value=opts.duration;
+  durGroup.appendChild(durLabel); durGroup.appendChild(durSel);
+  
+  const del=document.createElement('button'); del.className='remove'; del.type='button'; del.title='Remover'; del.textContent='✕';
+  del.addEventListener('click',()=>{ box.remove(); enforceActionFirstNonRemovable(); });
+  
+  row1.appendChild(nameInput);
+  row1.appendChild(costGroup);
+  row1.appendChild(typeGroup);
+  row1.appendChild(durGroup);
+  row1.appendChild(del);
+  box.appendChild(row1);
+  
+  // Second row: Attribute, Level/Defense, Test display, Advantage
+  const row2=document.createElement('div'); row2.className='action-controls-row';
+  
+  // Attribute select
+  const attrGroup=document.createElement('div'); attrGroup.className='a-control-group';
+  const attrLabel=document.createElement('label'); attrLabel.textContent='Atributo';
+  const attrSel=document.createElement('select'); attrSel.className='a-attr';
+  attrGroup.appendChild(attrLabel); attrGroup.appendChild(attrSel);
+  row2.appendChild(attrGroup);
+  
+  // Level control (for Desafio) or Defense select (for Disputa)
+  const extraGroup=document.createElement('div'); extraGroup.className='a-control-group';
+  row2.appendChild(extraGroup);
+  
+  // Test display
+  const testGroup=document.createElement('div'); testGroup.className='a-control-group';
+  const testLabel=document.createElement('label'); testLabel.textContent='Teste';
+  const testDiv=document.createElement('div'); testDiv.className='a-test-display'; testDiv.textContent='1d20';
+  testGroup.appendChild(testLabel); testGroup.appendChild(testDiv);
+  row2.appendChild(testGroup);
+  
+  // Advantage input with buttons
+  const advGroup=document.createElement('div'); advGroup.className='advantage-control-group';
+  const advLabel=document.createElement('label'); advLabel.textContent='Vantagem/Desvantagem';
+  const advControls = document.createElement('div'); advControls.className = 'advantage-controls';
+  const advInput=document.createElement('input'); advInput.className='a-adv'; advInput.type='number'; 
+  advInput.value=(typeof opts.adv!=='undefined'?opts.adv:0); 
+  advInput.setAttribute('min','-9'); advInput.setAttribute('max','9');
+  
+  const advButtons = document.createElement('div'); advButtons.className='ctrl-vertical';
+  const advUp=document.createElement('button'); advUp.className='btn small'; advUp.type='button'; advUp.textContent='▲';
+  const advDown=document.createElement('button'); advDown.className='btn small'; advDown.type='button'; advDown.textContent='▼';
+  advUp.addEventListener('click',()=>{ 
+    advInput.value = Math.min(9, parseInt(advInput.value||'0',10)+1);
+  });
+  advDown.addEventListener('click',()=>{ 
+    advInput.value = Math.max(-9, parseInt(advInput.value||'0',10)-1);
+  });
+  advButtons.appendChild(advUp); advButtons.appendChild(advDown);
+  
+  advControls.appendChild(advInput); advControls.appendChild(advButtons);
+  advGroup.appendChild(advLabel); advGroup.appendChild(advControls);
+  row2.appendChild(advGroup);
+  
+  box.appendChild(row2);
+  
+  // Description
+  const descGroup=document.createElement('div');
+  const descLabel=document.createElement('label'); descLabel.textContent='Descrição';
+  const desc=document.createElement('textarea'); desc.className='a-desc'; desc.placeholder='Descreva a ação e seus efeitos'; desc.value=opts.desc||'';
+  descGroup.appendChild(descLabel); descGroup.appendChild(desc);
+  box.appendChild(descGroup);
+  
+  actionsList.appendChild(box);
+  enforceActionFirstNonRemovable();
+  
+  // Helper to populate attribute select
+  function populateAttrOptions(){
+    const available=getAvailableAttributes();
+    const prev=attrSel.value;
+    attrSel.innerHTML='';
+    const emptyOpt=document.createElement('option'); emptyOpt.value=''; emptyOpt.textContent='(Selecionar)'; attrSel.appendChild(emptyOpt);
+    available.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; attrSel.appendChild(o); });
+    if(available.includes(prev)) attrSel.value=prev;
+    else if(opts.attr && available.includes(opts.attr)) attrSel.value=opts.attr;
+  }
+  
+  // Helper to render level or opositor control
+  function renderExtraControl(){
+    extraGroup.innerHTML='';
+    if(typeSel.value==='Desafio'){
+      // Create a control group for Level with the same structure as Advantage
+      const levelGroup=document.createElement('div'); levelGroup.className='level-control-group';
+      const levelLabel=document.createElement('label'); levelLabel.textContent='Nível de Desafio';
+      const levelControls = document.createElement('div'); levelControls.className = 'level-controls';
+      const lvlInput=document.createElement('input'); lvlInput.className='a-level'; lvlInput.type='number'; 
+      lvlInput.value=(typeof opts.level!=='undefined'?opts.level:0); 
+      lvlInput.setAttribute('min','0'); lvlInput.setAttribute('max','9');
+      
+      const lvlButtons = document.createElement('div'); lvlButtons.className='ctrl-vertical';
+      const lvlUp=document.createElement('button'); lvlUp.className='btn small'; lvlUp.type='button'; lvlUp.textContent='▲';
+      const lvlDown=document.createElement('button'); lvlDown.className='btn small'; lvlDown.type='button'; lvlDown.textContent='▼';
+      lvlUp.addEventListener('click',()=>{ 
+        lvlInput.value=Math.min(9, parseInt(lvlInput.value||'0',10)+1); 
+        updateTestText(); 
+      });
+      lvlDown.addEventListener('click',()=>{ 
+        lvlInput.value=Math.max(0, parseInt(lvlInput.value||'0',10)-1); 
+        updateTestText(); 
+      });
+      lvlButtons.appendChild(lvlUp); lvlButtons.appendChild(lvlDown);
+      
+      levelControls.appendChild(lvlInput); levelControls.appendChild(lvlButtons);
+      levelGroup.appendChild(levelLabel); levelGroup.appendChild(levelControls);
+      extraGroup.appendChild(levelGroup);
+    } else {
+      const label=document.createElement('label'); label.textContent='Defesa Opositora';
+      const oppSel=document.createElement('select'); oppSel.className='a-op'; 
+      opositorOptions.forEach(o=>{ const el=document.createElement('option'); el.value=o; el.textContent=o; oppSel.appendChild(el); });
+      oppSel.addEventListener('change',updateTestText);
+      extraGroup.appendChild(label); extraGroup.appendChild(oppSel);
+    }
+    updateTestText();
+  }
+  
+  // Compute test string and write to test element
+  function updateTestText(){
+    const attr=attrSel.value;
+    const attrVal = attr? readAttr(attr) : 0;
+    const dice = attrVal>0 ? diceFor(attrVal) : '';
+    
+    if(typeSel.value==='Desafio'){
+      const lvl = parseInt((box.querySelector('.a-level')||{value:'0'}).value||'0',10)||0;
+      const target = 10 + 2*lvl;
+      testDiv.textContent = dice ? `1d20 + ${dice} vs. ${target}` : `1d20 vs. ${target}`;
+    } else {
+      const opp = (box.querySelector('.a-op')||{value:opositorOptions[0]}).value;
+      testDiv.textContent = dice ? `1d20 + ${dice} vs. ${opp}` : `1d20 vs. ${opp}`;
+    }
+  }
+  
+  // Event wiring
+  attrSel.addEventListener('change',updateTestText);
+  typeSel.addEventListener('change',()=>{ renderExtraControl(); });
+  costSel.addEventListener('change',()=>{ });
+  durSel.addEventListener('change',()=>{ });
+  
+  // Initial population
+  populateAttrOptions();
+  renderExtraControl();
+  updateTestText();
+  
+  return box;
+}
+
+function enforceActionFirstNonRemovable(){ 
+  actionsList.querySelectorAll('.action').forEach((it,idx)=>{ 
+    const btn=it.querySelector('.remove'); 
+    if(btn) btn.disabled = (idx===0); 
+  }); 
+}
+
+addActionBtn.addEventListener('click',()=>makeAction({}));
+
+// Helper to refresh attribute options across actions
+function refreshActionAttributeOptions(){
+  actionsList.querySelectorAll('.action').forEach(box=>{
+    const sel=box.querySelector('.a-attr');
+    if(!sel) return;
+    const current=sel.value;
+    const available=getAvailableAttributes();
+    sel.innerHTML='';
+    const emptyOpt=document.createElement('option'); emptyOpt.value=''; emptyOpt.textContent='(Selecionar)'; sel.appendChild(emptyOpt);
+    available.forEach(a=>{ const o=document.createElement('option'); o.value=a; o.textContent=a; sel.appendChild(o); });
+    if(available.includes(current)) sel.value=current;
+    else sel.value='';
+    // Update test text
+    const evt = new Event('change'); sel.dispatchEvent(evt);
+  });
+}
+
+/* ========================================
+   IMPORT/EXPORT FUNCTIONALITY
+   ======================================== */
+
+// Get all character data as an object
+function getCharacterData() {
+  const data = {
+    // Basic info
+    name: document.getElementById('name').value,
+    description: document.getElementById('desc').value,
+    xp: parseInt(document.getElementById('xpDisplay').getAttribute('data-value') || '0', 10) || 0,
+    level: parseInt(document.getElementById('level').textContent || '1', 10) || 1,
+    
+    // Attributes
+    attributes: {},
+    // Physical
+    Agilidade: parseInt(document.getElementById('attr-agilidade').getAttribute('data-value') || '0', 10) || 0,
+    Fortitude: parseInt(document.getElementById('attr-fortitude').getAttribute('data-value') || '0', 10) || 0,
+    Força: parseInt(document.getElementById('attr-forca').getAttribute('data-value') || '0', 10) || 0,
+    // Mental
+    Aprendizado: parseInt(document.getElementById('attr-aprendizado').getAttribute('data-value') || '0', 10) || 0,
+    Lógica: parseInt(document.getElementById('attr-logica').getAttribute('data-value') || '0', 10) || 0,
+    Percepção: parseInt(document.getElementById('attr-percepcao').getAttribute('data-value') || '0', 10) || 0,
+    Vontade: parseInt(document.getElementById('attr-vontade').getAttribute('data-value') || '0', 10) || 0,
+    // Social
+    Enganação: parseInt(document.getElementById('attr-enganacao').getAttribute('data-value') || '0', 10) || 0,
+    Presença: parseInt(document.getElementById('attr-presenca').getAttribute('data-value') || '0', 10) || 0,
+    Persuasão: parseInt(document.getElementById('attr-persuasao').getAttribute('data-value') || '0', 10) || 0,
+    // Extraordinary
+    Alteração: parseInt(document.getElementById('attr-alteracao').getAttribute('data-value') || '0', 10) || 0,
+    Criação: parseInt(document.getElementById('attr-criacao').getAttribute('data-value') || '0', 10) || 0,
+    Energia: parseInt(document.getElementById('attr-energia').getAttribute('data-value') || '0', 10) || 0,
+    Entropia: parseInt(document.getElementById('attr-entropia').getAttribute('data-value') || '0', 10) || 0,
+    Influência: parseInt(document.getElementById('attr-influencia').getAttribute('data-value') || '0', 10) || 0,
+    Movimento: parseInt(document.getElementById('attr-movimento').getAttribute('data-value') || '0', 10) || 0,
+    Preciência: parseInt(document.getElementById('attr-preciencia').getAttribute('data-value') || '0', 10) || 0,
+    Proteção: parseInt(document.getElementById('attr-protecao').getAttribute('data-value') || '0', 10) || 0,
+    
+    // HP and defenses
+    hp: {
+      current: parseInt(document.getElementById('hpCur').getAttribute('data-value') || '0', 10) || 0,
+      max: parseInt(document.getElementById('hpMax').getAttribute('data-value') || '0', 10) || 0
+    },
+    
+    defenseMods: {
+      guarda: parseInt(document.getElementById('mod-guarda').getAttribute('data-value') || '0', 10) || 0,
+      resistencia: parseInt(document.getElementById('mod-resistencia').getAttribute('data-value') || '0', 10) || 0,
+      determinacao: parseInt(document.getElementById('mod-determinacao').getAttribute('data-value') || '0', 10) || 0
+    },
+    
+    // Wealth
+    riqueza: parseInt(document.getElementById('riquezaInline').getAttribute('data-value') || '0', 10) || 0,
+    
+    // Proezas
+    proezas: [],
+    
+    // Qualities
+    qualities: [],
+    
+    // Equipment
+    equipment: [],
+    
+    // Actions
+    actions: [],
+    
+    // Metadata
+    version: '1.0',
+    exportDate: new Date().toISOString()
+  };
+  
+  // Collect proezas
+  document.querySelectorAll('.proeza').forEach((proeza, index) => {
+    if (index === 0 && !proeza.querySelector('.p-name').value) return; // Skip empty first
+    
+    const proezaData = {
+      name: proeza.querySelector('.p-name').value,
+      description: proeza.querySelector('.p-desc').value,
+      cost: parseInt(proeza.querySelector('.proeza-cost').getAttribute('data-value') || '0', 10) || 0
+    };
+    data.proezas.push(proezaData);
+  });
+  
+  // Collect qualities
+  document.querySelectorAll('.quality').forEach((quality, index) => {
+    if (index === 0 && !quality.querySelector('.q-name').value) return; // Skip empty first
+    
+    const qualityData = {
+      name: quality.querySelector('.q-name').value,
+      description: quality.querySelector('.q-desc').value
+    };
+    data.qualities.push(qualityData);
+  });
+  
+  // Collect equipment
+  document.querySelectorAll('.equip').forEach((equip, index) => {
+    if (index === 0 && !equip.querySelector('.e-name').value) return; // Skip empty first
+    
+    const equipData = {
+      name: equip.querySelector('.e-name').value,
+      level: parseInt(equip.querySelector('.equip-level').getAttribute('data-value') || '0', 10) || 0,
+      categories: equip.querySelector('.e-cats').value,
+      effects: equip.querySelector('.e-effects').value
+    };
+    data.equipment.push(equipData);
+  });
+  
+  // Collect actions
+  document.querySelectorAll('.action').forEach((action, index) => {
+    if (index === 0 && !action.querySelector('.a-name').value) return; // Skip empty first
+    
+    const levelInput = action.querySelector('.a-level');
+    const opSelect = action.querySelector('.a-op');
+    
+    const actionData = {
+      name: action.querySelector('.a-name').value,
+      cost: action.querySelector('.a-cost').value,
+      type: action.querySelector('.a-type').value,
+      duration: action.querySelector('.a-duration').value,
+      attribute: action.querySelector('.a-attr').value,
+      advantage: parseInt(action.querySelector('.a-adv').value || '0', 10) || 0,
+      level: levelInput ? parseInt(levelInput.value || '0', 10) || 0 : 0,
+      opponent: opSelect ? opSelect.value : '',
+      description: action.querySelector('.a-desc').value
+    };
+    data.actions.push(actionData);
+  });
+  
+  return data;
+}
+
+// Download character as JSON file
+function downloadCharacter() {
+  const data = getCharacterData();
+  const characterName = data.name.trim() || 'personagem';
+  const fileName = characterName.replace(/\s+/g, '_') + '.json';
+  const jsonStr = JSON.stringify(data, null, 2);
+  
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  
+  URL.revokeObjectURL(url);
+}
+
+// Load character from JSON file
+function loadCharacter(data) {
+  // Clear all existing items except first ones
+  while (proezaList.children.length > 1) {
+    proezaList.lastChild.remove();
+  }
+  while (qualitiesList.children.length > 1) {
+    qualitiesList.lastChild.remove();
+  }
+  while (equipList.children.length > 1) {
+    equipList.lastChild.remove();
+  }
+  while (actionsList.children.length > 1) {
+    actionsList.lastChild.remove();
+  }
+  
+  // Reset proezaCount, qualityCount, etc.
+  proezaCount = 1;
+  qualityCount = 1;
+  equipCount = 1;
+  actionCount = 1;
+  
+  // Set basic info
+  document.getElementById('name').value = data.name || '';
+  document.getElementById('desc').value = data.description || '';
+  
+  // Set XP
+  document.getElementById('xpDisplay').setAttribute('data-value', String(data.xp || 0));
+  document.getElementById('xpDisplay').textContent = String(data.xp || 0);
+  updateLevel();
+  
+  // Set attributes
+  const attributes = [
+    'Agilidade', 'Fortitude', 'Força',
+    'Aprendizado', 'Lógica', 'Percepção', 'Vontade',
+    'Enganação', 'Presença', 'Persuasão',
+    'Alteração', 'Criação', 'Energia', 'Entropia', 
+    'Influência', 'Movimento', 'Preciência', 'Proteção'
+  ];
+  
+  attributes.forEach(attrName => {
+    const attrValue = data[attrName] || 0;
+    const attrElement = document.getElementById('attr-' + slug(attrName));
+    if (attrElement) {
+      attrElement.setAttribute('data-value', String(attrValue));
+      attrElement.textContent = String(attrValue);
+    }
+  });
+  
+  // Recompute derived stats
+  computeTotalCost();
+  updateDiceAndBtns();
+  recomputeDerived();
+  
+  // Set HP
+  const hpCurrent = data.hp?.current || data.hp?.max || 0;
+  document.getElementById('hpCur').setAttribute('data-value', String(hpCurrent));
+  document.getElementById('hpCur').textContent = String(hpCurrent);
+  
+  // Set defense modifiers
+  document.getElementById('mod-guarda').setAttribute('data-value', String(data.defenseMods?.guarda || 0));
+  document.getElementById('mod-guarda').textContent = String(data.defenseMods?.guarda || 0);
+  
+  document.getElementById('mod-resistencia').setAttribute('data-value', String(data.defenseMods?.resistencia || 0));
+  document.getElementById('mod-resistencia').textContent = String(data.defenseMods?.resistencia || 0);
+  
+  document.getElementById('mod-determinacao').setAttribute('data-value', String(data.defenseMods?.determinacao || 0));
+  document.getElementById('mod-determinacao').textContent = String(data.defenseMods?.determinacao || 0);
+  
+  // Recompute defenses
+  recomputeDerived();
+  
+  // Set wealth
+  document.getElementById('riquezaInline').setAttribute('data-value', String(data.riqueza || 0));
+  document.getElementById('riquezaInline').textContent = String(data.riqueza || 0);
+  
+  // Load proezas (skip first empty one if it exists)
+  if (data.proezas && data.proezas.length > 0) {
+    // Update the first one if it exists and has data
+    const firstProeza = proezaList.querySelector('.proeza');
+    if (firstProeza && data.proezas[0]) {
+      firstProeza.querySelector('.p-name').value = data.proezas[0].name || '';
+      firstProeza.querySelector('.p-desc').value = data.proezas[0].description || '';
+      firstProeza.querySelector('.proeza-cost').setAttribute('data-value', String(data.proezas[0].cost || 0));
+      firstProeza.querySelector('.proeza-cost').textContent = String(data.proezas[0].cost || 0);
+    }
+    
+    // Add remaining proezas
+    for (let i = 1; i < data.proezas.length; i++) {
+      const proeza = data.proezas[i];
+      makeProeza(proeza.name, proeza.description, proeza.cost, true);
+    }
+  }
+  
+  // Load qualities
+  if (data.qualities && data.qualities.length > 0) {
+    const firstQuality = qualitiesList.querySelector('.quality');
+    if (firstQuality && data.qualities[0]) {
+      firstQuality.querySelector('.q-name').value = data.qualities[0].name || '';
+      firstQuality.querySelector('.q-desc').value = data.qualities[0].description || '';
+    }
+    
+    for (let i = 1; i < data.qualities.length; i++) {
+      const quality = data.qualities[i];
+      makeQuality(quality.name, quality.description, true);
+    }
+  }
+  
+  // Load equipment
+  if (data.equipment && data.equipment.length > 0) {
+    const firstEquip = equipList.querySelector('.equip');
+    if (firstEquip && data.equipment[0]) {
+      firstEquip.querySelector('.e-name').value = data.equipment[0].name || '';
+      firstEquip.querySelector('.equip-level').setAttribute('data-value', String(data.equipment[0].level || 0));
+      firstEquip.querySelector('.equip-level').textContent = data.equipment[0].level === 0 ? '0' : String(data.equipment[0].level || 0);
+      firstEquip.querySelector('.e-cats').value = data.equipment[0].categories || '';
+      firstEquip.querySelector('.e-effects').value = data.equipment[0].effects || '';
+    }
+    
+    for (let i = 1; i < data.equipment.length; i++) {
+      const equip = data.equipment[i];
+      makeEquip(equip.name, equip.level, equip.categories, equip.effects, true);
+    }
+  }
+  
+  // Load actions
+  if (data.actions && data.actions.length > 0) {
+    // Remove the default empty action first
+    const defaultAction = actionsList.querySelector('.action');
+    if (defaultAction) {
+      defaultAction.remove();
+      actionCount = 0;
+    }
+    
+    // Create all actions from data
+    data.actions.forEach(actionData => {
+      makeAction({
+        name: actionData.name,
+        cost: actionData.cost,
+        type: actionData.type,
+        duration: actionData.duration,
+        attr: actionData.attribute,
+        adv: actionData.advantage,
+        level: actionData.level,
+        opponent: actionData.opponent,
+        desc: actionData.description
+      });
+    });
+  }
+  
+  // Update all UI states
+  enableDisableAll();
+  validateProezaCosts();
+  updateProezaInfo();
+  refreshActionAttributeOptions();
+  
+  // Show success message
+  alert('Personagem carregado com sucesso!');
+}
+
+// Handle file upload
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  if (!file.name.endsWith('.json')) {
+    alert('Por favor, selecione um arquivo JSON.');
+    return;
+  }
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      loadCharacter(data);
+    } catch (error) {
+      alert('Erro ao ler o arquivo JSON. Verifique se o arquivo é válido.');
+      console.error(error);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// Initialize upload/download buttons
+function initImportExport() {
+  const uploadBtn = document.getElementById('uploadBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  
+  downloadBtn.addEventListener('click', downloadCharacter);
+  
+  uploadBtn.addEventListener('click', () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.style.display = 'none';
+    input.addEventListener('change', handleFileUpload);
+    
+    document.body.appendChild(input);
+    input.click();
+    document.body.removeChild(input);
+  });
+}
+
+/* initialization and observers */
+function init(){
+  buildAttrs(); updateLevel(); recomputeDerived();
+  // create base entries
+  makeProeza('','',0,false); makeQuality('','',false); makeEquip('',0,'','',false);
+  makeAction({}); // one initial action (non-removable enforced by function)
+  // set HP current to HP max
+  const max=parseInt(document.getElementById('hpMax').getAttribute('data-value')||'0',10)||0;
+  const hpCurEl=document.getElementById('hpCur'); hpCurEl.setAttribute('data-value',String(max)); hpCurEl.textContent=String(max);
+  observeAttrs(); updateRiquezaInline(); updateProezaInfo();
+  // Initialize import/export
+  initImportExport();
+}
+const attrObserver=new MutationObserver(()=>{ computeTotalCost(); updateDiceAndBtns(); enableDisableAll(); recomputeDerived(); validateProezaCosts(); refreshActionAttributeOptions(); });
+function observeAttrs(){ document.querySelectorAll('.attr-num').forEach(el=>attrObserver.observe(el,{attributes:true,attributeFilter:['data-value']})); }
+init();
+
+/* dark mode toggle */
+const themeBtn=document.getElementById('themeToggle');
+function loadTheme(){ if(localStorage.getItem('olTheme')==='dark'){ document.body.classList.add('dark'); } }
+function toggleTheme(){ document.body.classList.toggle('dark'); localStorage.setItem('olTheme', document.body.classList.contains('dark')?'dark':'light'); }
+themeBtn.addEventListener('click',toggleTheme); loadTheme();
+
+/* expose API */
+window.sheetAPI={ getXP:()=>getXP(), getTotalCost:()=>computeTotalCost(), getLimit:()=>getLimit(), getHPMax:()=>parseInt(document.getElementById('hpMax').getAttribute('data-value')||'0',10)||0, sumProezas:()=>sumProezasCost() };
+</script>
+</body>
+</html>
